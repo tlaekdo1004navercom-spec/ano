@@ -1,0 +1,123 @@
+[
+  {
+    "id": 1,
+    "name": "락토핏 생유산균 골드",
+    "brand": "종근당건강",
+    "icon": "🦠",
+    "nutrients": {
+      "유산균": { "amount": 50, "unit": "억CFU" }
+    }
+  },
+  {
+    "id": 2,
+    "name": "비맥스 메타 (종합비타민)",
+    "brand": "대웅제약",
+    "icon": "💊",
+    "nutrients": {
+      "비타민C":  { "amount": 100,  "unit": "mg" },
+      "비타민D":  { "amount": 10,   "unit": "μg" },
+      "비타민B1": { "amount": 1.2,  "unit": "mg" },
+      "비타민B12":{ "amount": 2.4,  "unit": "μg" },
+      "아연":     { "amount": 8,    "unit": "mg" },
+      "엽산":     { "amount": 400,  "unit": "μg" }
+    }
+  },
+  {
+    "id": 3,
+    "name": "고려은단 비타민C 1000",
+    "brand": "고려은단",
+    "icon": "🍊",
+    "nutrients": {
+      "비타민C": { "amount": 1000, "unit": "mg" }
+    }
+  },
+  {
+    "id": 4,
+    "name": "솔가 비타민D3 2000IU",
+    "brand": "솔가",
+    "icon": "☀️",
+    "nutrients": {
+      "비타민D": { "amount": 50, "unit": "μg" }
+    }
+  },
+  {
+    "id": 5,
+    "name": "내추럴플러스 루테인 20mg",
+    "brand": "내추럴플러스",
+    "icon": "👁️",
+    "nutrients": {
+      "루테인": { "amount": 20, "unit": "mg" }
+    }
+  },
+  {
+    "id": 6,
+    "name": "GNM 오메가3 (EPA+DHA)",
+    "brand": "GNM자연의품격",
+    "icon": "🐟",
+    "nutrients": {
+      "EPA+DHA": { "amount": 900, "unit": "mg" }
+    }
+  },
+  {
+    "id": 7,
+    "name": "뉴트리원 마그네슘",
+    "brand": "뉴트리원",
+    "icon": "🌿",
+    "nutrients": {
+      "마그네슘": { "amount": 350, "unit": "mg" }
+    }
+  },
+  {
+    "id": 8,
+    "name": "종근당 칼슘마그네슘D",
+    "brand": "종근당건강",
+    "icon": "🦴",
+    "nutrients": {
+      "칼슘":     { "amount": 500, "unit": "mg" },
+      "마그네슘": { "amount": 250, "unit": "mg" },
+      "비타민D":  { "amount": 10,  "unit": "μg" }
+    }
+  },
+  {
+    "id": 9,
+    "name": "유한양행 철분 (헤마토코코스)",
+    "brand": "유한양행",
+    "icon": "🩸",
+    "nutrients": {
+      "철분": { "amount": 14, "unit": "mg" }
+    }
+  },
+  {
+    "id": 10,
+    "name": "한미 엽산 400μg",
+    "brand": "한미약품",
+    "icon": "🌱",
+    "nutrients": {
+      "엽산": { "amount": 400, "unit": "μg" }
+    }
+  },
+  {
+    "id": 11,
+    "name": "센트룸 어드밴스 (종합비타민)",
+    "brand": "화이자",
+    "icon": "💊",
+    "nutrients": {
+      "비타민C":  { "amount": 90,  "unit": "mg" },
+      "비타민D":  { "amount": 15,  "unit": "μg" },
+      "비타민E":  { "amount": 9,   "unit": "mg" },
+      "비타민B12":{ "amount": 6,   "unit": "μg" },
+      "아연":     { "amount": 7.5, "unit": "mg" },
+      "철분":     { "amount": 4,   "unit": "mg" },
+      "칼슘":     { "amount": 210, "unit": "mg" }
+    }
+  },
+  {
+    "id": 12,
+    "name": "자연드림 비타민E 400IU",
+    "brand": "자연드림",
+    "icon": "🌻",
+    "nutrients": {
+      "비타민E": { "amount": 268, "unit": "mg" }
+    }
+  }
+]
