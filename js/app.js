@@ -273,17 +273,28 @@ function calcBMI(height, weight) {
 /* ================================
    SEARCH
 ================================ */
+const SEARCH_LIMIT = 50;
+let _searchTimer = null;
+
 function handleSearch(query) {
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(() => _doSearch(query), 150);
+}
+
+function _doSearch(query) {
   const dropdown = document.getElementById('searchDropdown');
   const q = query.trim().toLowerCase();
 
-  const filtered = q === ''
-    ? PRODUCTS
-    : PRODUCTS.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        Object.keys(p.nutrients).some(n => n.toLowerCase().includes(q))
-      );
+  if (q === '') {
+    dropdown.classList.add('hidden');
+    return;
+  }
+
+  const filtered = PRODUCTS.filter(p =>
+    p.name.toLowerCase().includes(q) ||
+    p.brand.toLowerCase().includes(q) ||
+    Object.keys(p.nutrients).some(n => n.toLowerCase().includes(q))
+  );
 
   if (filtered.length === 0) {
     dropdown.innerHTML = `<div class="px-4 py-3 text-sm text-gray-400">검색 결과가 없습니다.</div>`;
@@ -291,7 +302,10 @@ function handleSearch(query) {
     return;
   }
 
-  dropdown.innerHTML = filtered.map(p => {
+  const shown = filtered.slice(0, SEARCH_LIMIT);
+  const moreCount = filtered.length - shown.length;
+
+  dropdown.innerHTML = shown.map(p => {
     const selected = selectedIds.has(p.id);
     return `
       <div
@@ -310,11 +324,15 @@ function handleSearch(query) {
     `;
   }).join('');
 
+  if (moreCount > 0) {
+    dropdown.innerHTML += `<div class="px-4 py-2.5 text-xs text-gray-400 text-center border-t border-gray-100">검색어를 더 입력하면 범위가 좁혀집니다 (${moreCount}개 더 있음)</div>`;
+  }
+
   dropdown.classList.remove('hidden');
 }
 
 document.addEventListener('click', (e) => {
-  if (!e.target.closest('#selectSection')) {
+  if (!e.target.closest('#searchBox')) {
     document.getElementById('searchDropdown').classList.add('hidden');
   }
 });
@@ -415,6 +433,93 @@ function analyze() {
 }
 
 /* ================================
+   PRODUCT RECOMMENDATION
+================================ */
+const FALLBACK_NUTRIENTS = ['EPA+DHA', '유산균', '마그네슘', '비타민D', '비타민C'];
+
+function getRecommendedProducts(results) {
+  const usedIds = new Set(selectedIds);
+  const recs = [];
+
+  // 1순위: 부족/미섭취 영양소를 가장 심한 순으로
+  const deficient = results
+    .filter(r => r.status === 'low' || r.status === 'none')
+    .sort((a, b) => a.pct - b.pct);
+
+  for (const def of deficient) {
+    if (recs.length >= 3) break;
+    const match = PRODUCTS
+      .filter(p => !usedIds.has(p.id) && p.nutrients[def.nutrient])
+      .sort((a, b) => (b.nutrients[def.nutrient]?.amount || 0) - (a.nutrients[def.nutrient]?.amount || 0))[0];
+    if (!match) continue;
+    usedIds.add(match.id);
+    const pctStr = def.pct > 0 ? ` (현재 권장량의 ${Math.round(def.pct)}% 섭취 중)` : '';
+    recs.push({
+      product: match,
+      badge: '부족 성분 보충',
+      badgeColor: '#3498DB',
+      reason: `현재 <strong>${def.nutrient}</strong> 섭취가 부족합니다${pctStr}. 이 제품으로 효과적으로 보충할 수 있습니다.`
+    });
+  }
+
+  // 2순위: 기본 건강 관리용 (부족 제품이 3개 미만일 때)
+  for (const nut of FALLBACK_NUTRIENTS) {
+    if (recs.length >= 3) break;
+    const match = PRODUCTS
+      .filter(p => !usedIds.has(p.id) && p.nutrients[nut])
+      .sort((a, b) => (b.nutrients[nut]?.amount || 0) - (a.nutrients[nut]?.amount || 0))[0];
+    if (!match) continue;
+    usedIds.add(match.id);
+    recs.push({
+      product: match,
+      badge: '기본 건강 관리',
+      badgeColor: '#2ECC71',
+      reason: `현재 영양소 균형은 양호하지만, <strong>${nut}</strong>은 현대인에게 꾸준한 보충이 권장됩니다.`
+    });
+  }
+
+  return recs;
+}
+
+function renderRecommendCards(recs) {
+  if (recs.length === 0) return '';
+
+  const cards = recs.map((r, i) => {
+    const shopUrl = `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(r.product.name)}`;
+    return `
+      <div class="bg-white rounded-2xl p-5 shadow-sm fade-in-up delay-${i + 1} flex gap-4 items-start">
+        <div class="text-4xl flex-shrink-0 pt-1">${r.product.icon}</div>
+        <div class="flex-1 min-w-0">
+          <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2"
+                style="background:${r.badgeColor}22; color:${r.badgeColor}">
+            ${r.badge}
+          </span>
+          <div class="text-sm font-bold text-gray-800 truncate mb-0.5">${r.product.name}</div>
+          <div class="text-xs text-gray-400 mb-2">${r.product.brand}</div>
+          <p class="text-xs text-gray-600 leading-relaxed mb-3">${r.reason}</p>
+          <a href="${shopUrl}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1 text-xs font-bold px-4 py-2 rounded-full transition-all hover:opacity-80 active:scale-95"
+             style="background:#2ECC71; color:white;">
+            구매하러 가기 →
+          </a>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden mb-6 fade-in-up delay-5">
+      <div class="px-5 py-4 border-b border-gray-50 flex items-center gap-2">
+        <span class="text-xl">🎯</span>
+        <h3 class="font-bold text-gray-700">ANO 추천 제품 TOP ${recs.length}</h3>
+      </div>
+      <div class="p-5 grid gap-4">${cards}</div>
+      <p class="px-5 pb-4 text-xs text-gray-400">* 추천 제품은 분석된 부족 성분을 기준으로 자동 선정됩니다. 구매 전 전문의와 상담하세요.</p>
+    </div>
+  `;
+}
+
+/* ================================
    RENDER RESULT
 ================================ */
 function renderResult({ results, avgScore, essentials, overallLabel, overallColor, overallBg }) {
@@ -479,8 +584,12 @@ function renderResult({ results, avgScore, essentials, overallLabel, overallColo
   const recommendText = dangerNutrients.length > 0
     ? `<strong class="text-red-600">${dangerNutrients.join(', ')}</strong>가 상한량을 초과했습니다. 즉시 섭취량을 조절하고 전문의와 상담하세요.`
     : lowNutrients.length > 0
-    ? `<strong class="text-blue-600">${lowNutrients.slice(0, 3).join(', ')}</strong> 섭취가 부족합니다. 식이 보완이나 영양제 추가를 고려해보세요.`
+    ? `<strong class="text-blue-600">${lowNutrients.slice(0, 3).join(', ')}</strong> 섭취가 부족합니다. 아래 추천 제품으로 보충을 고려해보세요.`
     : '현재 선택하신 영양제 조합이 전반적으로 균형 잡혀 있습니다. 꾸준히 유지하세요!';
+
+  // 추천 제품 TOP 3
+  const recs = getRecommendedProducts(results);
+  const recommendCardsHtml = renderRecommendCards(recs);
 
   content.innerHTML = `
     <div class="fade-in-up delay-1">
@@ -525,8 +634,8 @@ function renderResult({ results, avgScore, essentials, overallLabel, overallColo
         </div>
       </div>
 
-      <!-- 추천 -->
-      <div class="bg-white rounded-2xl p-6 shadow-sm fade-in-up delay-5">
+      <!-- 밸런스 가이드 요약 -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm fade-in-up delay-5 mb-6">
         <div class="flex items-center gap-2 mb-3">
           <span class="text-xl">💡</span>
           <h3 class="font-bold text-gray-700">ANO가 제안하는 최적의 밸런스 가이드</h3>
@@ -534,6 +643,9 @@ function renderResult({ results, avgScore, essentials, overallLabel, overallColo
         <p class="text-sm text-gray-600 leading-relaxed">${recommendText}</p>
         <p class="text-xs text-gray-400 mt-3">* 본 결과는 참고용이며, 정확한 진단은 전문의와 상담하세요.</p>
       </div>
+
+      <!-- 추천 제품 TOP 3 -->
+      ${recommendCardsHtml}
 
       <!-- 버튼 -->
       <div class="flex flex-col sm:flex-row justify-center gap-3 mt-8 fade-in-up delay-5">
